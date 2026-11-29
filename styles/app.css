@@ -15762,3 +15762,44 @@ html#rexTheme body#rexSanctuary#rexSanctuary #home .depth-view-check {
     }
   }
 }
+
+/* Practice and reading share the daily agenda's paper, ink and type scale. */
+@layer calm {
+  html[data-calm-ui] :is(#home,#reading) {
+    --section-paper:color-mix(in srgb,var(--calm-surface) 76%,var(--calm-selected));
+    --section-rule:color-mix(in srgb,var(--calm-border) 65%,transparent);
+  }
+  html[data-calm-ui] #home .compact-heading h1,
+  html[data-calm-ui] #reading .reading-heading h1 {
+    font:400 clamp(30px,4vw,42px)/1.12 Georgia,serif!important;
+    color:var(--calm-text)!important;letter-spacing:-.035em!important;
+  }
+  html[data-calm-ui] #home .hero-task-list,
+  html[data-calm-ui] #reading .reading-bookshelf,
+  html[data-calm-ui] #reading .reading-grid {
+    background:var(--section-paper)!important;border:1px solid var(--section-rule)!important;
+    border-radius:16px!important;box-shadow:none!important;padding:clamp(14px,2.5vw,24px)!important;
+  }
+  html[data-calm-ui] #home .hero-task-list h2,
+  html[data-calm-ui] #reading :is(.reading-bookshelf h2,.reading-article-heading) {
+    font:400 clamp(21px,2.7vw,27px)/1.2 Georgia,serif!important;
+    color:var(--calm-text)!important;letter-spacing:-.025em!important;
+  }
+  html[data-calm-ui] #home .hero-task-list .hero-task-row,
+  html[data-calm-ui] #reading .reading-grid .reading-timeline-card {
+    border:0!important;border-bottom:1px solid var(--section-rule)!important;
+    border-radius:0!important;box-shadow:none!important;background:transparent!important;
+  }
+  html[data-calm-ui] #home .hero-task-list .hero-language-tabs [aria-selected="true"],
+  html[data-calm-ui] #reading .reading-toolbar .reading-action-group>.action {
+    background:var(--calm-accent)!important;color:white!important;border-color:transparent!important;box-shadow:none!important;
+  }
+  html[data-calm-ui] #reading .reading-toolbar .reading-add-book,
+  html[data-calm-ui] #reading .reading-grid .reading-timeline-date {
+    background:var(--calm-selected)!important;color:var(--calm-text)!important;box-shadow:none!important;
+  }
+  html[data-calm-ui] #home .hero-task-list h2 small,
+  html[data-calm-ui] #reading :is(.reading-heading .sub,.reading-timeline-excerpt,.reading-timeline-meta) {
+    color:var(--calm-muted)!important;font-family:system-ui,sans-serif!important;
+  }
+}
