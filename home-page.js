@@ -218,7 +218,7 @@
   if(mobileMonth?.matches)planner.after(details);
   else{const last=shift(weekStart(details.dataset.date),6);month.querySelector('[data-date="'+last+'"]')?.after(details)}
  }
- mobileMonth?.addEventListener('change',placeMonthDetails);
+ mobileMonth?.addEventListener?.('change',placeMonthDetails);
  function renderMonth(month,day){
   const planner=$('.month-planner'),plan=el('div',undefined,'month-plans');
   planner.replaceChildren(el('h3','Month planner'),plan);
