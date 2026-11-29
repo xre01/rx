@@ -257,24 +257,30 @@
   placeMonthDetails();
   if(!plan.children.length)plan.append(el('p','No important dates this month.','life-empty'));
  }
- let browsedStart=null,browsedSelection=null;
+ let weekAnchor=null,weekSelection=null,weekMeasured=false;
  function renderWeek(day){
   const strip=$('.agenda-week'),heading=$('.agenda-day-heading');
-  strip.hidden=heading.hidden=agendaView!=='day';strip.replaceChildren();
+  strip.hidden=heading.hidden=agendaView!=='day';
   if(agendaView!=='day')return;
-  const start=browsedSelection===selected&&browsedStart?browsedStart:weekStart(selected);
-  for(let index=0;index<7;index++){
-   const date=shift(start,index),button=action('',()=>{browsedStart=start;browsedSelection=date;selected=date;expandedMonthDate=null;render()},'agenda-week-day');
-   button.dataset.date=date;button.tabIndex=(date===selected||(index===0&&(selected<start||selected>shift(start,6))))?0:-1;
+  const reset=weekSelection!==selected||!weekAnchor||!weekMeasured;
+  const width=strip.clientWidth,offset=reset?width*2:strip.scrollLeft;
+  if(reset)weekAnchor=weekStart(selected);
+  weekSelection=selected;
+  const start=shift(weekAnchor,-14);
+  strip.replaceChildren();
+  for(let index=0;index<35;index++){
+   const date=shift(start,index),button=action('',()=>{weekSelection=date;selected=date;expandedMonthDate=null;render()},'agenda-week-day');
+   button.dataset.date=date;button.tabIndex=(date===selected||(index===14&&(selected<start||selected>shift(start,34))))?0:-1;
    button.setAttribute('aria-label',dateCaption(date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
    button.setAttribute('aria-pressed',String(date===selected));if(date===day)button.setAttribute('aria-current','date');
    const count=tasksOn(date).length;button.setAttribute('aria-description',count+' '+(count===1?'task':'tasks'));
-   button.append(el('span',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][index],'agenda-week-name'),el('span',String(Number(date.slice(8))),'agenda-week-number'));
+   button.append(el('span',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][index%7],'agenda-week-name'),el('span',String(Number(date.slice(8))),'agenda-week-number'));
    button.addEventListener('keydown',event=>{
     let target;if(event.key==='ArrowRight')target=shift(date,1);else if(event.key==='ArrowLeft')target=shift(date,-1);else if(event.key==='Home')target=weekStart(date);else if(event.key==='End')target=shift(weekStart(date),6);else return;
     event.preventDefault();selected=target;expandedMonthDate=null;render();strip.querySelector('[data-date="'+target+'"]')?.focus();
    });strip.append(button);
   }
+  strip.scrollLeft=offset;weekMeasured=width>0;
   const count=filteredTasks(selected).length;$('.agenda-day-count').textContent=count+' '+(count===1?'task':'tasks');
  }
  let expandedDayKey=null;
@@ -318,31 +324,34 @@
  }
  function initialiseAgenda(){
   const strip=$('.agenda-week');
-  let drag=null,suppressClick=false;
+  let drag=null,suppressClick=false,settleTimer;
+  function extendWeek(){
+   if(drag||agendaView!=='day'||!strip.clientWidth)return;
+   const width=strip.clientWidth,pos=strip.scrollLeft;
+   const weeks=pos<width?Math.floor(pos/width)-2:pos>width*3?Math.floor(pos/width)-2:0;
+   if(!weeks)return;
+   weekAnchor=shift(weekAnchor,weeks*7);
+   renderWeek(today());strip.scrollLeft=pos-weeks*width;
+  }
+  strip.addEventListener('scroll',()=>{clearTimeout(settleTimer);settleTimer=setTimeout(extendWeek,180)},{passive:true});
   strip.addEventListener('pointerdown',e=>{
-   if(!e.isPrimary||e.button!==0)return;
-   drag={x:e.clientX,y:e.clientY,start:strip.firstElementChild.dataset.date,active:false};suppressClick=false;
+   suppressClick=false;
+   if(e.pointerType!=='mouse'||e.button!==0)return;
+   drag={x:e.clientX,offset:strip.scrollLeft,active:false};
   });
   strip.addEventListener('pointermove',e=>{
-   if(!drag||!e.isPrimary)return;
+   if(!drag)return;
    const delta=drag.x-e.clientX;
-   if(!drag.active){
-    if(Math.abs(delta)<8)return;
-    if(Math.abs(e.clientY-drag.y)>Math.abs(delta)){drag=null;return}
-    strip.setPointerCapture(e.pointerId);drag.active=true;suppressClick=true;
-   }
-   const cellWidth=Math.max(1,strip.clientWidth/7),step=Math.trunc(delta/cellWidth);
-   strip.style.setProperty('--drag-offset',(step*cellWidth-delta)+'px');
-   const start=shift(drag.start,step);
-   if(start!==strip.firstElementChild.dataset.date){browsedSelection=selected;browsedStart=start;renderWeek(today())}
+   if(!drag.active){if(Math.abs(delta)<4)return;strip.setPointerCapture(e.pointerId);drag.active=true;suppressClick=true}
+   strip.scrollLeft=drag.offset+delta;
   });
-  for(const event of ['pointercancel','pointerup','lostpointercapture'])strip.addEventListener(event,()=>{drag=null;strip.style.removeProperty('--drag-offset')});
+  for(const event of ['pointercancel','pointerup','lostpointercapture'])strip.addEventListener(event,()=>{drag=null});
   strip.addEventListener('pointerleave',()=>{if(!drag?.active)drag=null});
   strip.addEventListener('click',e=>{if(suppressClick&&e.detail){e.preventDefault();e.stopPropagation();suppressClick=false}},true);
   const tabs=[...panel.querySelectorAll('[data-agenda-view]')];
   tabs.forEach((button,index)=>{button.addEventListener('click',()=>{agendaView=button.dataset.agendaView;expandedMonthDate=null;render()});button.addEventListener('keydown',event=>{let next;if(event.key==='ArrowRight')next=(index+1)%tabs.length;else if(event.key==='ArrowLeft')next=(index+tabs.length-1)%tabs.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=tabs.length-1;else return;event.preventDefault();tabs[next].click();tabs[next].focus()})});
   $('.agenda-date-input').addEventListener('change',event=>{if(validDate(event.target.value)){selected=event.target.value;expandedMonthDate=null;render()}});
-  $('.agenda-today').addEventListener('click',()=>{browsedStart=null;selected=today();expandedMonthDate=null;render()});
+  $('.agenda-today').addEventListener('click',()=>{weekAnchor=null;selected=today();expandedMonthDate=null;render()});
   panel.querySelectorAll('[data-agenda-step]').forEach(button=>button.addEventListener('click',()=>{const step=Number(button.dataset.agendaStep);expandedMonthDate=null;selected=agendaView==='month'?moveMonth(selected,step):shift(selected,step);render()}));
   document.addEventListener('pointerdown',event=>{panel.querySelectorAll('.agenda-task-menu[open]').forEach(menu=>{if(!menu.contains(event.target))menu.open=false})});
   document.addEventListener('keydown',event=>{if(event.key==='Escape')panel.querySelectorAll('.agenda-task-menu[open]').forEach(menu=>{menu.open=false;menu.querySelector('summary').focus()})});

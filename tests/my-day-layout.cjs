@@ -20,7 +20,7 @@ w.localStorage.setItem(key, JSON.stringify(seed));
 try {
   w.eval(fs.readFileSync('home-page.js', 'utf8'));
   const strip = d.querySelector('.agenda-week');
-  const dates = () => [...strip.querySelectorAll('button')].map(button => button.dataset.date);
+  const dates = () => [...strip.querySelectorAll('button')].map(button => button.dataset.date).slice(14,21);
   assert.deepEqual(dates(), ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29']);
   assert.equal(strip.querySelector('[aria-pressed=true]').dataset.date, '2026-11-27');
   assert.equal(strip.querySelector('[aria-current=date]').dataset.date, '2026-11-27');
@@ -30,9 +30,10 @@ try {
   assert.equal(d.querySelector('.agenda-day-count').textContent, '2 tasks');
   Object.defineProperty(strip,'clientWidth',{value:350});
   strip.setPointerCapture=()=>{};
-  const pointer=(type,x)=>{const event=new w.MouseEvent(type,{bubbles:true,button:0,clientX:x,clientY:20});Object.defineProperty(event,'isPrimary',{value:true});strip.dispatchEvent(event)};
+  const pointer=(type,x)=>{const event=new w.MouseEvent(type,{bubbles:true,button:0,clientX:x,clientY:20});Object.defineProperty(event,'pointerType',{value:'mouse'});strip.dispatchEvent(event)};
   pointer('pointerdown',300);pointer('pointermove',50);pointer('pointerup',50);
-  assert.equal(dates()[0],'2026-11-28');
+  assert.equal(strip.scrollLeft,250);
+  assert.equal(strip.querySelectorAll('button').length,35);
   assert.equal(d.querySelector('.agenda-date-input').value,'2026-11-27','browsing does not select a date');
   strip.querySelector('button').dispatchEvent(new w.MouseEvent('click',{bubbles:true,detail:1}));
   assert.equal(d.querySelector('.agenda-date-input').value,'2026-11-27','drag release does not select a task date');

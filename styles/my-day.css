@@ -229,15 +229,16 @@
   #lifeHome .agenda-hero {display:flex;align-items:center;gap:22px;margin:16px 0 24px;color:var(--calm-text)}
   #lifeHome .agenda-hero[hidden],#lifeHome .month-planner[hidden],#lifeHome .agenda-week[hidden]{display:none!important}
   #lifeHome .agenda-hero b {font:400 clamp(76px,9vw,118px)/.95 Georgia,serif;letter-spacing:-.075em;color:var(--calm-accent)}
+  #lifeHome .life-agenda[data-view="day"] .agenda-hero {margin-bottom:14px}
   #lifeHome .life-agenda[data-view="day"] .agenda-hero b {font-size:clamp(66px,8vw,104px)}
   #lifeHome .life-agenda[data-view="day"] .agenda-hero h2 {font-size:clamp(23px,3.5vw,35px)!important}
   #lifeHome .agenda-hero small {font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--calm-muted)}
   #lifeHome .agenda-hero h2 {font:400 clamp(26px,4vw,40px)/1.15 Georgia,serif!important;margin:4px 0!important;color:var(--calm-text)!important}
   #lifeHome .life-agenda[data-view="day"] #agenda-content,#lifeHome .month-planner {background:var(--agenda-paper);border:1px solid var(--calm-border);border-radius:18px;padding:16px}
   html[data-calm-ui] #lifeHome .life-agenda[data-view="day"] #agenda-content .life-tasks {min-height:0!important}
-  #lifeHome .life-agenda[data-view="day"] .agenda-week {margin:16px 0 0;border:0;background:transparent;box-shadow:none;touch-action:pan-y;user-select:none;overflow:hidden;cursor:grab}
+  #lifeHome .life-agenda[data-view="day"] .agenda-week {display:flex;gap:0;padding:0;margin:0 0 6px;border:0;background:transparent;box-shadow:none;touch-action:pan-x pan-y pinch-zoom;user-select:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab}
   #lifeHome .agenda-week:active,#lifeHome .agenda-week:active button {cursor:grabbing}
-  #lifeHome .agenda-week button {cursor:inherit;translate:var(--drag-offset,0px) 0}
+  #lifeHome .agenda-week button {cursor:inherit;flex:0 0 calc(100% / 7);box-sizing:border-box}
   #lifeHome .life-agenda[data-view="month"] #agenda-content {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(210px,1fr);gap:14px;align-items:start}
   #lifeHome .life-agenda[data-view="month"] .agenda-month {margin:0;background:var(--agenda-paper)}
   #lifeHome .month-planner h3 {font:400 24px/1.2 Georgia,serif;color:var(--calm-text);margin:0 0 12px}
