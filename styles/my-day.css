@@ -229,6 +229,8 @@
   #lifeHome .agenda-hero {display:flex;align-items:center;gap:22px;margin:16px 0 24px;color:var(--calm-text)}
   #lifeHome .agenda-hero[hidden],#lifeHome .month-planner[hidden],#lifeHome .agenda-week[hidden]{display:none!important}
   #lifeHome .agenda-hero b {font:400 clamp(76px,9vw,118px)/.95 Georgia,serif;letter-spacing:-.075em;color:var(--calm-accent)}
+  #lifeHome .life-agenda[data-view="day"] .agenda-hero b {font-size:clamp(66px,8vw,104px)}
+  #lifeHome .life-agenda[data-view="day"] .agenda-hero h2 {font-size:clamp(23px,3.5vw,35px)!important}
   #lifeHome .agenda-hero small {font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--calm-muted)}
   #lifeHome .agenda-hero h2 {font:400 clamp(26px,4vw,40px)/1.15 Georgia,serif!important;margin:4px 0!important;color:var(--calm-text)!important}
   #lifeHome .life-agenda[data-view="day"] #agenda-content,#lifeHome .month-planner {background:var(--agenda-paper);border:1px solid var(--calm-border);border-radius:18px;padding:16px}
