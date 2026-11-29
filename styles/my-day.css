@@ -92,8 +92,8 @@
     white-space: nowrap;
     border: 0;
   }
-  html[data-calm-ui] #lifeHome .life-agenda[data-view="day"] .agenda-time-cards { display: grid; gap: 0; min-width: 0; }
-  html[data-calm-ui] #lifeHome .life-agenda[data-view="day"] .life-task {
+  html[data-calm-ui] #lifeHome :is(.life-agenda[data-view="day"],.agenda-inline-details) .agenda-time-cards { display: grid; gap: 0; min-width: 0; }
+  html[data-calm-ui] #lifeHome :is(.life-agenda[data-view="day"],.agenda-inline-details) .life-task {
     display: grid !important;
     grid-template-columns: 18px minmax(0, 1fr) auto !important;
     align-items: center !important;
@@ -107,13 +107,13 @@
     box-shadow: none !important;
     overflow: visible;
   }
-  html[data-calm-ui] #lifeHome .life-agenda[data-view="day"] .life-task > input {
+  html[data-calm-ui] #lifeHome :is(.life-agenda[data-view="day"],.agenda-inline-details) .life-task > input {
     width: 15px;
     height: 15px;
     margin: 0 !important;
     border: 1.75px solid var(--ring-color);
   }
-  html[data-calm-ui] #lifeHome .life-agenda[data-view="day"] .life-task > input:checked::after {
+  html[data-calm-ui] #lifeHome :is(.life-agenda[data-view="day"],.agenda-inline-details) .life-task > input:checked::after {
     content: "";
     width: 5px;
     height: 9px;
@@ -217,7 +217,7 @@
   @media (max-width: 380px) {
     html[data-calm-ui] #lifeHome .agenda-week { gap: 1px; padding: 4px; }
     html[data-calm-ui] #lifeHome .agenda-week-day { min-height: 70px; }
-    html[data-calm-ui] #lifeHome .life-agenda[data-view="day"] .life-task { gap: 7px !important; padding: 2px 0 !important; }
+    html[data-calm-ui] #lifeHome :is(.life-agenda[data-view="day"],.agenda-inline-details) .life-task { gap: 7px !important; padding: 2px 0 !important; }
   }
 }
 
@@ -257,27 +257,28 @@
 }
 
 @layer calm {
+  html[data-calm-ui] #lifeHome #agenda-content>.agenda-inline-details,
   html[data-calm-ui] #lifeHome .life-agenda[data-view="day"] #agenda-content {
     background:color-mix(in srgb,var(--calm-surface) 76%,var(--calm-selected))!important;
     border:1px solid color-mix(in srgb,var(--calm-border) 65%,transparent);
     border-radius:16px;padding:10px 14px;
   }
-  #lifeHome .life-agenda[data-view="day"] .agenda-day-title strong {color:var(--calm-text)!important}
-  #lifeHome .life-agenda[data-view="day"] .agenda-day-time,
+  #lifeHome :is(.life-agenda[data-view="day"],.agenda-inline-details) .agenda-day-title strong {color:var(--calm-text)!important}
+  #lifeHome :is(.life-agenda[data-view="day"],.agenda-inline-details) .agenda-day-time,
   #lifeHome .life-agenda[data-view="day"] .agenda-empty,
-  #lifeHome .life-agenda[data-view="day"] .life-task>div>small,
-  #lifeHome .life-agenda[data-view="day"] .task-subtasks summary {
+  #lifeHome :is(.life-agenda[data-view="day"],.agenda-inline-details) .life-task>div>small,
+  #lifeHome :is(.life-agenda[data-view="day"],.agenda-inline-details) .task-subtasks summary {
     color:var(--calm-muted)!important;font:400 12px/1.5 system-ui,sans-serif!important;
   }
-  #lifeHome .life-agenda[data-view="day"] .agenda-task-meta {align-self:start}
-  #lifeHome .life-agenda[data-view="day"] .agenda-time-cards .life-task>input {
+  #lifeHome :is(.life-agenda[data-view="day"],.agenda-inline-details) .agenda-task-meta {align-self:start}
+  #lifeHome :is(.life-agenda[data-view="day"],.agenda-inline-details) .agenda-time-cards .life-task>input {
     background:transparent!important;
     border-color:color-mix(in srgb,var(--calm-accent) 52%,var(--ring-color))!important;
     align-self:start;margin-top:7px!important;
   }
-  #lifeHome .life-agenda[data-view="day"] .agenda-time-cards .life-task>input:checked {background:var(--calm-accent)!important;border-color:var(--calm-accent)!important}
+  #lifeHome :is(.life-agenda[data-view="day"],.agenda-inline-details) .agenda-time-cards .life-task>input:checked {background:var(--calm-accent)!important;border-color:var(--calm-accent)!important}
   #lifeHome .life-agenda[data-view="day"] .agenda-more-tasks {color:var(--calm-accent)!important;border:0!important;background:transparent!important;box-shadow:none!important;padding:5px 0 5px 27px!important;font-size:13px!important}
-  #lifeHome .life-agenda[data-view="day"] .agenda-task-menu>summary:hover {background:var(--calm-selected)}
+  #lifeHome :is(.life-agenda[data-view="day"],.agenda-inline-details) .agenda-task-menu>summary:hover {background:var(--calm-selected)}
 }
 
 /* The monthly overview is a single illustrated calendar sheet. */
