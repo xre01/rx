@@ -179,22 +179,20 @@
   copy.append(completed);
  }
  row.append(check,copy);controls(row,'task',task);
-  if(agendaView==='day'||agendaView==='month'){
-   row.style.setProperty("--ring-color",["#efb9bd","#aacfeb","#b4d4a3","#cbb8ea","#e9c291","#aabce5","#dfd794","#e0b8c7"][index%8]);
-   const title=copy.querySelector('strong'),open=action('',()=>editor('task',task),'agenda-day-title');
-   open.append(title);copy.prepend(open);if(!repeating(task)&&task.priority!=='important')copy.querySelector('small').hidden=true;
-   const meta=el('div',undefined,'agenda-task-meta'),time=el('time',task.time||'All day','agenda-day-time');
-   time.dateTime=date+(/^\d{2}:\d{2}$/.test(task.time||'')?'T'+task.time:'');
-   const menu=el('details',undefined,'agenda-task-menu'),summary=el('summary');
-   summary.setAttribute('aria-label','Actions for '+task.title);summary.title='Task actions';
-   summary.append(time);
-   summary.addEventListener('click',()=>{panel.querySelectorAll('.agenda-task-menu[open]').forEach(other=>{if(other!==menu)other.open=false})});
-   const actions=row.querySelector('.life-row-actions');
-   const edit=actions.querySelector('button');edit.replaceChildren(el('span','Edit'));
-   actions.querySelector('button:last-child').textContent='Delete';
-   actions.addEventListener('click',()=>{menu.open=false});menu.append(summary,actions);
-   meta.append(menu);row.append(meta);
-  }
+  row.style.setProperty("--ring-color",["#efb9bd","#aacfeb","#b4d4a3","#cbb8ea","#e9c291","#aabce5","#dfd794","#e0b8c7"][index%8]);
+  const title=copy.querySelector('strong'),open=action('',()=>editor('task',task),'agenda-day-title');
+  open.append(title);copy.prepend(open);if(!repeating(task)&&task.priority!=='important')copy.querySelector('small').hidden=true;
+  const meta=el('div',undefined,'agenda-task-meta'),time=el(date||task.time?'time':'span',task.time||(date?'All day':'Anytime'),'agenda-day-time');
+  if(!date&&task.time)time.dateTime=task.time;else if(date)time.dateTime=date+(/^\d{2}:\d{2}$/.test(task.time||'')?'T'+task.time:'');
+  const menu=el('details',undefined,'agenda-task-menu'),summary=el('summary');
+  summary.setAttribute('aria-label','Actions for '+task.title);summary.title='Task actions';
+  summary.append(time);
+  summary.addEventListener('click',()=>{panel.querySelectorAll('.agenda-task-menu[open]').forEach(other=>{if(other!==menu)other.open=false})});
+  const actions=row.querySelector('.life-row-actions');
+  const edit=actions.querySelector('button');edit.replaceChildren(el('span','Edit'));
+  actions.querySelector('button:last-child').textContent='Delete';
+  actions.addEventListener('click',()=>{menu.open=false});menu.append(summary,actions);
+  meta.append(menu);row.append(meta);
   return row;
  }
  let lunarFormatter=null;try{const candidate=new Intl.DateTimeFormat('zh-CN-u-ca-chinese',{month:'long',day:'numeric',timeZone:'Asia/Shanghai'});if(candidate.resolvedOptions().calendar==='chinese')lunarFormatter=candidate}catch{}
@@ -311,7 +309,7 @@
     return timestamp(b)-timestamp(a);
    });
    if(!tasks.length)list.append(el('p',filter==='done'?'No completed tasks':'No undated tasks. Add a task with the ＋ button.','life-empty'));
-   for(const task of tasks)list.append(taskRow(task,''));
+   if(tasks.length){const cards=el('div',undefined,'agenda-time-cards');tasks.forEach((task,index)=>cards.append(taskRow(task,'',index)));list.append(cards)}
   }
  }
  function initialiseAgenda(){
