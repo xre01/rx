@@ -251,16 +251,24 @@
 
 @layer calm {
   html[data-calm-ui] #lifeHome .life-agenda[data-view="day"] #agenda-content {
-    background:color-mix(in srgb,var(--calm-accent) 36%,rgb(68 57 52 / 88%))!important;
-    border:0;border-radius:18px;padding:12px 14px;
+    background:color-mix(in srgb,var(--calm-surface) 76%,var(--calm-selected))!important;
+    border:1px solid color-mix(in srgb,var(--calm-border) 65%,transparent);
+    border-radius:16px;padding:10px 14px;
   }
-  #lifeHome .life-agenda[data-view="day"] .agenda-day-title strong,
+  #lifeHome .life-agenda[data-view="day"] .agenda-day-title strong {color:var(--calm-text)!important}
   #lifeHome .life-agenda[data-view="day"] .agenda-day-time,
   #lifeHome .life-agenda[data-view="day"] .agenda-empty,
   #lifeHome .life-agenda[data-view="day"] .life-task>div>small,
-  #lifeHome .life-agenda[data-view="day"] .task-subtasks summary {color:#fff8ef!important}
-  #lifeHome .life-agenda[data-view="day"] .agenda-time-cards .life-task>input {background:transparent!important;border-color:var(--ring-color)!important}
-  #lifeHome .life-agenda[data-view="day"] .agenda-time-cards .life-task>input:checked {background:var(--calm-accent)!important}
-  #lifeHome .life-agenda[data-view="day"] .agenda-more-tasks {color:#fff8ef!important;border:0!important;background:transparent!important;box-shadow:none!important;padding:5px 0 5px 27px!important;font-size:13px!important}
-  #lifeHome .life-agenda[data-view="day"] .agenda-task-menu>summary:hover {background:rgb(255 255 255 / 12%)}
+  #lifeHome .life-agenda[data-view="day"] .task-subtasks summary {
+    color:var(--calm-muted)!important;font:400 12px/1.5 system-ui,sans-serif!important;
+  }
+  #lifeHome .life-agenda[data-view="day"] .agenda-task-meta {align-self:start}
+  #lifeHome .life-agenda[data-view="day"] .agenda-time-cards .life-task>input {
+    background:transparent!important;
+    border-color:color-mix(in srgb,var(--calm-accent) 52%,var(--ring-color))!important;
+    align-self:start;margin-top:7px!important;
+  }
+  #lifeHome .life-agenda[data-view="day"] .agenda-time-cards .life-task>input:checked {background:var(--calm-accent)!important;border-color:var(--calm-accent)!important}
+  #lifeHome .life-agenda[data-view="day"] .agenda-more-tasks {color:var(--calm-accent)!important;border:0!important;background:transparent!important;box-shadow:none!important;padding:5px 0 5px 27px!important;font-size:13px!important}
+  #lifeHome .life-agenda[data-view="day"] .agenda-task-menu>summary:hover {background:var(--calm-selected)}
 }
