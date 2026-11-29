@@ -181,18 +181,18 @@
  row.append(check,copy);controls(row,'task',task);
   if(agendaView==='day'){
    const title=copy.querySelector('strong'),open=action('',()=>editor('task',task),'agenda-day-title');
-   open.append(title);copy.prepend(open);
+   open.append(title);copy.prepend(open);if(!repeating(task)&&task.priority!=='important')copy.querySelector('small').hidden=true;
    const meta=el('div',undefined,'agenda-task-meta'),time=el('time',task.time||'All day','agenda-day-time');
    time.dateTime=date+(/^\d{2}:\d{2}$/.test(task.time||'')?'T'+task.time:'');
    const menu=el('details',undefined,'agenda-task-menu'),summary=el('summary');
    summary.setAttribute('aria-label','Actions for '+task.title);summary.title='Task actions';
-   summary.innerHTML='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
+   summary.append(time);
    summary.addEventListener('click',()=>{panel.querySelectorAll('.agenda-task-menu[open]').forEach(other=>{if(other!==menu)other.open=false})});
    const actions=row.querySelector('.life-row-actions');
    const edit=actions.querySelector('button');edit.replaceChildren(el('span','Edit'));
    actions.querySelector('button:last-child').textContent='Delete';
    actions.addEventListener('click',()=>{menu.open=false});menu.append(summary,actions);
-   meta.append(time,menu);row.append(meta);
+   meta.append(menu);row.append(meta);
   }
   return row;
  }
@@ -268,13 +268,18 @@
   }
   const count=filteredTasks(selected).length;$('.agenda-day-count').textContent=count+' '+(count===1?'task':'tasks');
  }
+ let expandedDayKey=null;
  function renderDay(list,day){
   const tasks=filteredTasks(selected),allDay=tasks.filter(task=>!/^\d{2}:\d{2}$/.test(task.time||'')),timed=tasks.filter(task=>/^\d{2}:\d{2}$/.test(task.time||'')).sort((a,b)=>a.time.localeCompare(b.time));
-  const group=(label,items)=>{const slot=el('div',undefined,'agenda-time-slot');slot.append(el('span',label,'agenda-time-label'));const cards=el('div',undefined,'agenda-time-cards');items.forEach(task=>cards.append(taskRow(task,selected)));slot.append(cards);list.append(slot)};
+  const listKey=selected+"|"+filter;
+  if(expandedDayKey!==listKey)expandedDayKey=null;
+  const limit=8;let position=0;
+  const group=(label,items)=>{const slot=el('div',undefined,'agenda-time-slot');slot.append(el('span',label,'agenda-time-label'));const cards=el('div',undefined,'agenda-time-cards');for(const task of items){const index=position++;if(index>=limit&&!expandedDayKey)continue;const row=taskRow(task,selected);row.style.setProperty("--ring-color",["#efb9bd","#aacfeb","#b4d4a3","#cbb8ea","#e9c291","#aabce5","#dfd794","#e0b8c7"][index%8]);cards.append(row)}if(!cards.childElementCount)return;slot.append(cards);list.append(slot)};
   if(filter!=='done')for(const record of pteCalendarDates().filter(row=>row.date===selected))list.append(pteCalendarCard(record));if(allDay.length)group('All day',allDay);
   const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Australia/Sydney',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());let nowShown=false;
   const now=()=>{const line=el('div',undefined,'agenda-now');line.setAttribute('aria-label','Current time '+clock);line.append(el('time',clock),el('span'));list.append(line);nowShown=true};
   const times=[...new Set(timed.map(task=>task.time))];for(const time of times){if(selected===day&&!nowShown&&clock<=time)now();group(time,timed.filter(task=>task.time===time))}if(selected===day&&!nowShown)now();
+  if(position>limit){const more=action(expandedDayKey?'Show fewer tasks':'Show '+(position-limit)+' more tasks',()=>{expandedDayKey=expandedDayKey?null:listKey;render();$('.agenda-more-tasks')?.focus()},'agenda-more-tasks');more.setAttribute('aria-expanded',String(!!expandedDayKey));list.append(more)}
   if(!tasks.length&&!list.querySelector('.agenda-pte-card')){const empty=el('div',undefined,'agenda-empty');empty.append(el('span',filter==='done'?'No completed tasks':filter==='open'?'Nothing to do':'No plans yet'));list.append(empty)}
  }
  function renderAgenda(day){
