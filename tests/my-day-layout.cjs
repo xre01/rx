@@ -57,8 +57,8 @@ try {
   assert(!d.querySelector('.agenda-month').hidden);
   picker.value='2026-11-29';picker.dispatchEvent(new w.Event('change'));
   d.querySelector('[data-agenda-step="1"]').click();
-  assert([...d.querySelectorAll('.month-plan-row')].some(row=>row.textContent==='28节礼日补假'));
-  const holiday=[...d.querySelectorAll('.month-plan-row')].find(row=>row.textContent==='25圣诞节');
+  assert([...d.querySelectorAll('.month-plan-row')].some(row=>row.querySelector('time').dateTime==='2026-12-28'&&row.querySelector('strong').textContent==='节礼日补假'));
+  const holiday=[...d.querySelectorAll('.month-plan-row')].find(row=>row.querySelector('time').dateTime==='2026-12-25'&&row.querySelector('strong').textContent==='圣诞节');
   holiday.click();
   assert.equal(d.querySelector('.agenda-inline-details .agenda-holiday-detail').textContent,'圣诞节');
   d.querySelector('[data-agenda-view=list]').click();
