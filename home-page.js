@@ -208,12 +208,12 @@
   const planner=$('.month-planner'),plan=el('div',undefined,'month-plans');
   const dates=new Set(),heading=el('header',undefined,'month-plan-heading'),count=el('small');
   heading.append(el('h3','Month planner'),count);planner.replaceChildren(heading,plan);
-  const summary=(date,title,kind,description)=>{
+  const summary=(date,title,kind)=>{
    dates.add(date);
    const row=action('',()=>{selected=date;expandedMonthDate=date;render();$('.agenda-inline-details')?.scrollIntoView?.({block:'nearest'})},'month-plan-row');
    row.dataset.kind=kind;
    const stamp=el('time',String(Number(date.slice(8)))),copy=el('span',undefined,'month-plan-copy');
-   stamp.dateTime=date;copy.append(el('strong',title),el('small',description));row.append(stamp,copy);plan.append(row);
+   stamp.dateTime=date;copy.append(el('strong',title));row.append(stamp,copy);plan.append(row);
   };
   for(const name of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'])month.append(el('span',name,'agenda-weekday'));
   const first=selected.slice(0,7)+'-01',gridStart=weekStart(first),last=new Date(Date.UTC(Number(selected.slice(0,4)),Number(selected.slice(5,7)),0)).getUTCDate(),cells=Math.ceil((((weekday(first)+6)%7)+last)/7)*7,milestones=[...(events()||[]).filter(r=>validDate(r.date)),...pteCalendarDates()];
@@ -224,11 +224,9 @@
     for(const {kind,record} of entries){
      const rent=/房租|租金|\brent\b/i.test(record.title);
      if(kind==='task'&&record.priority!=='important'&&!rent)continue;
-     const cadence=record.repeat==='interval'?'Every '+record.intervalDays+' days':({daily:'Daily',weekdays:'Weekdays',weekly:'Weekly',custom:'Selected weekdays'})[record.repeat];
-     const description=kind==='pte'?'Exam date':kind==='event'?'Countdown':[cadence,record.time].filter(Boolean).join(' · ')||(rent?'Payment due':'Important task');
-     summary(date,kind==='pte'?'PTE 考试':record.title,rent?'rent':kind,description);
+     summary(date,kind==='pte'?'PTE 考试':record.title,rent?'rent':kind);
     }
-    for(const title of labelsForDay)summary(date,title,'holiday','Traditional holiday');
+    for(const title of labelsForDay)summary(date,title,'holiday');
    }
    cell.dataset.date=date;cell.setAttribute('role','group');cell.setAttribute('aria-label',date);cell.setAttribute('data-selected',String(date===expandedMonthDate));
    const number=el('span',String(Number(date.slice(8))),'agenda-date-number');if(date===day){number.classList.add('is-today');button.setAttribute('aria-current','date')}const annotation=el('span',labelsForDay.join(' · ')||info?.lunar||lunarLabel(date),'agenda-lunar');if(labelsForDay.length)annotation.classList.add('is-festival');if(labelsForDay.length){annotation.title=labelsForDay.join(' · ');button.setAttribute('aria-description',annotation.title)}button.append(number,annotation);button.setAttribute('aria-label',date);button.setAttribute('aria-pressed',String(date===expandedMonthDate));button.setAttribute('aria-expanded',String(date===expandedMonthDate));button.title=date+(entries.length?' · '+entries.length+' items':'');
