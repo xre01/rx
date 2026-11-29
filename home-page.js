@@ -204,13 +204,6 @@
  function pteCalendarDates(){try{const rows=JSON.parse(localStorage.getItem('rex-countdown-targets-v1')||'[]');return Array.isArray(rows)?rows.filter(row=>row&&validDate(row.date)).map(row=>({...row,title:'PTE',calendarKind:'pte'})):[]}catch{return []}}
  function openPteCountdown(){nav.querySelector('[data-side-view="home"]')?.click();document.querySelector('.countdown-metric')?.click()}
  function pteCalendarCard(record){const card=action('',openPteCountdown,'agenda-inline-milestone agenda-pte-card');card.setAttribute('aria-label','Open PTE Countdown · '+record.date);card.append(el('strong','PTE Exam'),el('small','PTE Countdown'));return card}
- // Statewide NSW public holidays for the published 2026–27 calendar.
- const holidays=[
- ['元旦','01-01','01-01'],['澳大利亚日','01-26','01-26'],
- ['耶稣受难日','04-03','03-26'],['复活节周六','04-04','03-27'],['复活节周日','04-05','03-28'],['复活节周一','04-06','03-29'],
- ['澳新军团日','04-25','04-25'],['澳新军团日补假','04-27','04-26'],['国王诞辰','06-08','06-14'],
- ['劳动节','10-05','10-04'],['圣诞节','12-25','12-25'],['节礼日','12-26','12-26'],['圣诞节补假',null,'12-27'],['节礼日补假','12-28','12-28']
-];
  function renderMonth(month,day){
   const planner=$('.month-planner'),plan=el('div',undefined,'month-plans');
   const dates=new Set(),heading=el('header',undefined,'month-plan-heading'),count=el('small');
@@ -226,10 +219,7 @@
   const first=selected.slice(0,7)+'-01',gridStart=weekStart(first),last=new Date(Date.UTC(Number(selected.slice(0,4)),Number(selected.slice(5,7)),0)).getUTCDate(),cells=Math.ceil((((weekday(first)+6)%7)+last)/7)*7,milestones=[...(events()||[]).filter(r=>validDate(r.date)),...pteCalendarDates()];
   for(let i=0;i<cells;i++){
    const date=shift(gridStart,i),tasks=filteredTasks(date),entries=[...(filter==='done'?[]:milestones.filter(r=>r.date===date).map(record=>({kind:record.calendarKind==='pte'?'pte':'event',record}))),...tasks.map(record=>({kind:'task',record}))],cell=el('div',undefined,'agenda-month-cell'),button=action('',()=>toggleMonthDate(date),'agenda-month-day');
-   const year=Number(date.slice(0,4)),md=date.slice(5);
-   const publicDays=filter==='done'?[]:holidays.filter(([,a,b])=>(year===2026?a:year===2027?b:null)===md).map(([title])=>title);
-   const cultural=filter==='done'?[]:window.RexCalendarLabels?.get(date)?.holidays||[];
-   const labelsForDay=publicDays.length?publicDays:cultural;
+   const info=window.RexCalendarLabels?.get(date),labelsForDay=filter==='done'?[]:(info?.holidays||[]);
    if(date.slice(0,7)===selected.slice(0,7)){
     for(const {kind,record} of entries){
      const rent=/房租|租金|\brent\b/i.test(record.title);
@@ -238,10 +228,10 @@
      const description=kind==='pte'?'Exam date':kind==='event'?'Countdown':[cadence,record.time].filter(Boolean).join(' · ')||(rent?'Payment due':'Important task');
      summary(date,kind==='pte'?'PTE 考试':record.title,rent?'rent':kind,description);
     }
-    for(const title of labelsForDay)summary(date,title,'holiday',publicDays.length?'NSW public holiday':'Calendar observance');
+    for(const title of labelsForDay)summary(date,title,'holiday','Traditional holiday');
    }
    cell.dataset.date=date;cell.setAttribute('role','group');cell.setAttribute('aria-label',date);cell.setAttribute('data-selected',String(date===expandedMonthDate));
-   const number=el('span',String(Number(date.slice(8))),'agenda-date-number');if(date===day){number.classList.add('is-today');button.setAttribute('aria-current','date')}const info=window.RexCalendarLabels?.get(date),annotation=el('span',labelsForDay[0]||info?.primary||lunarLabel(date),'agenda-lunar');if(labelsForDay.length)annotation.classList.add('is-festival');if(info?.details){annotation.title=info.details;button.setAttribute('aria-description',info.details)}button.append(number,annotation);button.setAttribute('aria-label',date);button.setAttribute('aria-pressed',String(date===expandedMonthDate));button.setAttribute('aria-expanded',String(date===expandedMonthDate));button.title=date+(entries.length?' · '+entries.length+' items':'');
+   const number=el('span',String(Number(date.slice(8))),'agenda-date-number');if(date===day){number.classList.add('is-today');button.setAttribute('aria-current','date')}const annotation=el('span',labelsForDay.join(' · ')||info?.lunar||lunarLabel(date),'agenda-lunar');if(labelsForDay.length)annotation.classList.add('is-festival');if(labelsForDay.length){annotation.title=labelsForDay.join(' · ');button.setAttribute('aria-description',annotation.title)}button.append(number,annotation);button.setAttribute('aria-label',date);button.setAttribute('aria-pressed',String(date===expandedMonthDate));button.setAttribute('aria-expanded',String(date===expandedMonthDate));button.title=date+(entries.length?' · '+entries.length+' items':'');
    if(date.slice(0,7)!==selected.slice(0,7)){cell.classList.add('is-outside');button.classList.add('is-outside')}if(i%7===6)cell.classList.add('is-last-column');cell.append(button);
    const labels=el('div',undefined,'agenda-month-entries');
    for(const entry of entries.slice(0,2)){const item=entry.record,chip=action(item.title,()=>{selected=date;expandedMonthDate=date;render()},'agenda-month-chip'+(entry.kind==='pte'?' is-pte':entry.kind==='event'?' is-milestone':item.done?' is-done':''));if(entry.kind==='task'&&repeating(item)&&item.priority!=='important'&&!/房租|租金|\brent\b/i.test(item.title))chip.classList.add('routine-task');chip.dataset.kind=entry.kind;chip.dataset.recordId=item.id;chip.title=item.title;chip.setAttribute('aria-label','Show '+item.title+' · '+date);labels.append(chip)}
@@ -250,9 +240,7 @@
     for(const task of filteredTasks(selected)){const row=taskRow(task,selected),title=row.querySelector('strong'),open=action('',()=>editor('task',task),'agenda-card-title');open.append(title.cloneNode(true));title.replaceWith(open);const time=el('time',task.time||'All day','agenda-card-time');row.querySelector('.life-row-actions').remove();row.append(time);details.append(row)}
     if(filter!=='done')for(const milestone of milestones.filter(record=>record.date===selected)){if(milestone.calendarKind==='pte')details.append(pteCalendarCard(milestone));else{const card=action('',()=>editor('event',milestone),'agenda-inline-milestone');card.append(el('strong',milestone.title),el('small','Countdown'));details.append(card)}}
     if(filter!=='done'){
-     const md=selected.slice(5),year=Number(selected.slice(0,4));
-     const names=holidays.filter(([,a,b])=>(year===2026?a:year===2027?b:null)===md).map(([name])=>name);
-     for(const name of names.length?names:window.RexCalendarLabels?.get(selected)?.holidays||[])details.append(el('p',name,'agenda-holiday-detail'));
+     for(const name of window.RexCalendarLabels?.get(selected)?.holidays||[])details.append(el('p',name,'agenda-holiday-detail'));
     }
     const add=action('＋ Add task',()=>editor('task'),'agenda-inline-add');add.setAttribute('aria-label','Add task on '+selected);details.append(add);month.append(details)}
   }

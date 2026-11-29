@@ -18,6 +18,7 @@ const seed = { tasks: [
 ], habits: [] };
 w.localStorage.setItem(key, JSON.stringify(seed));
 try {
+  w.eval(fs.readFileSync('calendar-labels.js','utf8'));
   w.eval(fs.readFileSync('home-page.js', 'utf8'));
   const strip = d.querySelector('.agenda-week');
   const dates = () => [...strip.querySelectorAll('button')].map(button => button.dataset.date).slice(14,21);
@@ -57,7 +58,7 @@ try {
   assert(!d.querySelector('.agenda-month').hidden);
   picker.value='2026-11-29';picker.dispatchEvent(new w.Event('change'));
   d.querySelector('[data-agenda-step="1"]').click();
-  assert([...d.querySelectorAll('.month-plan-row')].some(row=>row.querySelector('time').dateTime==='2026-12-28'&&row.querySelector('strong').textContent==='节礼日补假'));
+  assert(![...d.querySelectorAll('.month-plan-row')].some(row=>row.querySelector('time').dateTime==='2026-12-28'&&row.querySelector('strong').textContent==='节礼日补假'));
   const holiday=[...d.querySelectorAll('.month-plan-row')].find(row=>row.querySelector('time').dateTime==='2026-12-25'&&row.querySelector('strong').textContent==='圣诞节');
   holiday.click();
   assert.equal(d.querySelector('.agenda-inline-details .agenda-holiday-detail').textContent,'圣诞节');
