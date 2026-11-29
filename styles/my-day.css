@@ -246,7 +246,22 @@
   #lifeHome .month-plan-row[data-kind="pte"] span {border-color:#819dac}
   #lifeHome .agenda-month-chip.routine-task {display:none}
   #lifeHome .agenda-month-cell .agenda-lunar:not(.is-festival){visibility:hidden}
-  @media(max-width:760px){#lifeHome .life-agenda[data-view="month"] #agenda-content {grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:760px){
+    html[data-calm-ui] #lifeHome .life-agenda[data-view="month"] {padding-inline:8px!important}
+    #lifeHome .life-agenda[data-view="month"] #agenda-content {grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:6px}
+    #lifeHome .agenda-month,#lifeHome .month-planner {min-width:0;border-radius:12px}
+    #lifeHome .agenda-month .agenda-month-cell {min-height:49px;padding:1px 0 3px;border:0}
+    #lifeHome .agenda-month .agenda-weekday {font-size:9px;min-height:25px;background:transparent}
+    #lifeHome .agenda-month .agenda-date-number {font-size:13px;min-width:0;width:100%;max-width:24px;height:24px}
+    #lifeHome .agenda-month .agenda-lunar:not(.is-festival){display:none}
+    #lifeHome .agenda-month .agenda-month-chip,#lifeHome .agenda-month .agenda-month-more {font-size:10px!important;min-height:18px;padding:1px!important}
+    #lifeHome .month-planner {padding:9px 6px}
+    #lifeHome .month-planner h3 {font-size:clamp(14px,4vw,20px);margin-bottom:6px}
+    #lifeHome .month-plan-row {gap:4px;padding:7px 0!important;font-size:12px!important;line-height:1.4}
+    #lifeHome .month-plan-row time {font-size:17px;flex:none}
+    #lifeHome .month-plan-row span {min-width:0;padding-left:4px;border-left-width:2px}
+    #lifeHome #agenda-content>.agenda-inline-details {grid-column:1/-1;background:var(--agenda-paper);border:1px solid var(--calm-border);border-radius:12px}
+  }
 }
 
 @layer calm {

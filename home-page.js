@@ -211,6 +211,14 @@
  ['澳新军团日','04-25','04-25'],['澳新军团日补假','04-27','04-26'],['国王诞辰','06-08','06-14'],
  ['劳动节','10-05','10-04'],['圣诞节','12-25','12-25'],['节礼日','12-26','12-26'],['圣诞节补假',null,'12-27'],['节礼日补假','12-28','12-28']
 ];
+ const mobileMonth=window.matchMedia?.('(max-width:760px)');
+ function placeMonthDetails(){
+  const month=$('.agenda-month'),planner=$('.month-planner');
+  const details=$('.agenda-inline-details');if(!details)return;
+  if(mobileMonth?.matches)planner.after(details);
+  else{const last=shift(weekStart(details.dataset.date),6);month.querySelector('[data-date="'+last+'"]')?.after(details)}
+ }
+ mobileMonth?.addEventListener('change',placeMonthDetails);
  function renderMonth(month,day){
   const planner=$('.month-planner'),plan=el('div',undefined,'month-plans');
   planner.replaceChildren(el('h3','Month planner'),plan);
@@ -246,6 +254,7 @@
     }
     const add=action('＋ Add task',()=>editor('task'),'agenda-inline-add');add.setAttribute('aria-label','Add task on '+selected);details.append(add);month.append(details)}
   }
+  placeMonthDetails();
   if(!plan.children.length)plan.append(el('p','No important dates this month.','life-empty'));
  }
  let browsedStart=null,browsedSelection=null;
@@ -292,7 +301,7 @@
   $('.month-planner').hidden=!isMonth;
   $('.agenda-date-input').value=selected;renderWeek(day);
   $('.agenda-caption').textContent=agendaView==='month'?dateCaption(selected,{month:'long',year:'numeric'}):selected.slice(5,7)+' / '+selected.slice(8)+' '+dateCaption(selected,{weekday:'short'});
-  const month=$('.agenda-month');month.hidden=agendaView!=='month';month.replaceChildren();
+  const month=$('.agenda-month');$('#agenda-content > .agenda-inline-details')?.remove();month.hidden=agendaView!=='month';month.replaceChildren();
   if(agendaView==='month')renderMonth(month,day);
   const list=$('.life-tasks');list.replaceChildren();if(agendaView==='day')renderDay(list,day);
   if(agendaView==='list'){
