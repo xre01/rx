@@ -308,7 +308,7 @@
 }
 
 @layer calm {
-  #lifeHome .life-agenda[data-view="month"] .month-planner {box-sizing:border-box;width:min(100%,322px);align-self:center;padding:18px 20px 16px;border:1px solid #fffdf2;border-radius:18px;background:#faf7e7;color:#364b69;box-shadow:none}
+  #lifeHome .life-agenda[data-view="month"] .month-planner {box-sizing:border-box;width:min(100%,322px);align-self:flex-start;padding:18px 20px 16px;border:1px solid #fffdf2;border-radius:18px;background:#faf7e7;color:#364b69;box-shadow:none}
   #lifeHome .month-plan-heading {display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px;margin:0 0 6px}
   #lifeHome .month-plan-heading h3 {margin:0;font:400 25px/1.2 Georgia,serif;letter-spacing:-.04em;color:#364b69}
   #lifeHome .month-plan-heading small,#lifeHome .month-plan-copy small {font:400 12px/1.45 "Segoe UI",system-ui,sans-serif;color:#43536a}
