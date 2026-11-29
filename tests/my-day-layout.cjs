@@ -64,7 +64,7 @@ try {
   assert.equal(d.querySelector('.agenda-inline-details .agenda-holiday-detail').textContent,'圣诞节');
   d.querySelector('[data-agenda-view=list]').click();
   assert(strip.hidden); assert.equal(d.querySelector('.life-task strong').textContent, 'Undated task');
-  assert.equal(d.querySelector('.agenda-task-menu'), null, 'List retains its existing controls');
+  assert(d.querySelector('.agenda-task-menu'), 'Undated tasks share the agenda actions menu');
   d.querySelector('[data-agenda-view=day]').click(); d.querySelector('.agenda-today').click();
   const menu = d.querySelector('[data-task-id=all] .agenda-task-menu');
   menu.open = true; d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
