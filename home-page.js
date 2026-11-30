@@ -205,7 +205,7 @@
   }
   row.addEventListener('pointerup',event=>finish(event,false));
   row.addEventListener('pointercancel',event=>finish(event,true));
-  row.addEventListener('lostpointercapture',event=>finish(event,true));
+  row.addEventListener('lostpointercapture',event=>{if(event.target===row)finish(event,true)});
   row.addEventListener('click',event=>{
    if(suppressClick&&event.detail!==0){suppressClick=false;event.preventDefault();event.stopImmediatePropagation()}
    else if(openTask===row&&!actions.contains(event.target)&&event.detail!==0){setTaskOpen(null);event.preventDefault();event.stopImmediatePropagation()}

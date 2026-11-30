@@ -72,7 +72,8 @@ try {
   assert.deepEqual([...rail.children].map(button=>button.textContent),['Edit','Delete']);
   function swipe(type,x,y){row.dispatchEvent(new w.MouseEvent(type,{bubbles:true,button:0,clientX:x,clientY:y}))}
   swipe('pointerdown',50,15);swipe('pointermove',74,18);
-  assert.equal(row.style.getPropertyValue('--task-reveal'),'24px');
+  row.querySelector('.agenda-day-title').dispatchEvent(new w.MouseEvent('lostpointercapture',{bubbles:true}));
+  assert.equal(row.style.getPropertyValue('--task-reveal'),'24px','transferring touch capture from a child keeps the swipe active');
   swipe('pointerup',74,18);assert(!row.classList.contains('actions-open'));
   swipe('pointerdown',40,15);swipe('pointermove',110,15);swipe('pointerup',110,15);
   assert(row.classList.contains('actions-open'));
