@@ -67,6 +67,8 @@ try {
   assert(d.querySelector('.agenda-task-menu'), 'Undated tasks share the agenda actions menu');
   d.querySelector('[data-agenda-view=day]').click(); d.querySelector('.agenda-today').click();
   const menu = d.querySelector('[data-task-id=all] .agenda-task-menu');
+  assert.equal(menu.querySelector('summary').textContent, '\u22ef');
+  assert.equal(menu.previousElementSibling.textContent, 'All day');
   menu.open = true; d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   assert.equal(menu.open, false); assert.equal(d.activeElement, menu.querySelector('summary'));
   menu.open = true; d.body.dispatchEvent(new w.Event('pointerdown', { bubbles: true })); assert.equal(menu.open, false);

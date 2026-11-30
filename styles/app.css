@@ -14654,7 +14654,7 @@ html#rexTheme body#rexSanctuary#rexSanctuary#rexSanctuary #archives .archive-con
  html[data-calm-ui] .subtask-remove {width:34px;min-height:34px;padding:4px!important;background:transparent!important;border:0!important;color:var(--calm-muted)}
  html[data-calm-ui] .subtask-add {padding:7px 0!important;background:transparent!important;border:0!important;font-size:12px!important;color:var(--calm-accent)}
  html[data-calm-ui] .task-subtasks {margin-top:2px;min-width:0}
- html[data-calm-ui] .life-home .life-task .task-subtasks>summary {font-size:12px!important;color:var(--calm-muted)!important;cursor:pointer;padding:3px 25px 7px 0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;list-style:none!important}
+ html[data-calm-ui] .life-home .life-task .task-subtasks>summary {font-size:12px!important;color:var(--calm-muted)!important;cursor:pointer;padding:3px 0 7px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;list-style:none!important}
  html[data-calm-ui] .task-subtask {display:flex!important;align-items:center!important;gap:11px!important;margin:0!important;padding:12px 0 12px 12px!important;font-size:16px!important;line-height:1.4!important;color:var(--calm-text)!important}
  html[data-calm-ui] .task-subtask input {width:20px!important;height:20px!important;flex-shrink:0}
  html[data-calm-ui] .task-subtask span {overflow-wrap:anywhere}
@@ -14673,8 +14673,6 @@ html#rexTheme body#rexSanctuary#rexSanctuary#rexSanctuary #archives .archive-con
 @layer calm {
  html[data-calm-ui] .life-task:has(.task-subtasks)>div {position:relative}
  html[data-calm-ui] .task-subtasks>summary::-webkit-details-marker {display:none}
- html[data-calm-ui] .task-subtasks>summary::after {content:"";position:absolute;right:4px;top:5px;width:7px;height:7px;border-right:2px solid #74856d;border-bottom:2px solid #74856d;transform:rotate(45deg)}
- html[data-calm-ui] .task-subtasks[open]>summary::after {transform:rotate(225deg);top:9px}
  html[data-calm-ui] .life-task:has(.task-subtasks)>div>strong {font-size:17px!important;line-height:1.5!important}
  html[data-calm-ui] .task-subtasks>label:first-of-type {margin-top:7px!important}
 }

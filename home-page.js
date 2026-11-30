@@ -186,13 +186,13 @@
   if(!date&&task.time)time.dateTime=task.time;else if(date)time.dateTime=date+(/^\d{2}:\d{2}$/.test(task.time||'')?'T'+task.time:'');
   const menu=el('details',undefined,'agenda-task-menu'),summary=el('summary');
   summary.setAttribute('aria-label','Actions for '+task.title);summary.title='Task actions';
-  summary.append(time);
+  summary.textContent='\u22ef';
   summary.addEventListener('click',()=>{panel.querySelectorAll('.agenda-task-menu[open]').forEach(other=>{if(other!==menu)other.open=false})});
   const actions=row.querySelector('.life-row-actions');
   const edit=actions.querySelector('button');edit.replaceChildren(el('span','Edit'));
   actions.querySelector('button:last-child').textContent='Delete';
   actions.addEventListener('click',()=>{menu.open=false});menu.append(summary,actions);
-  meta.append(menu);row.append(meta);
+  meta.append(time,menu);row.append(meta);
   return row;
  }
  let lunarFormatter=null;try{const candidate=new Intl.DateTimeFormat('zh-CN-u-ca-chinese',{month:'long',day:'numeric',timeZone:'Asia/Shanghai'});if(candidate.resolvedOptions().calendar==='chinese')lunarFormatter=candidate}catch{}
