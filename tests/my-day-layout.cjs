@@ -64,12 +64,25 @@ try {
   assert.equal(d.querySelector('.agenda-inline-details .agenda-holiday-detail').textContent,'圣诞节');
   d.querySelector('[data-agenda-view=list]').click();
   assert(strip.hidden); assert.equal(d.querySelector('.life-task strong').textContent, 'Undated task');
-  assert(d.querySelector('.agenda-task-menu'), 'Undated tasks share the agenda actions menu');
+  assert(d.querySelector('.task-swipe-actions'), 'Undated tasks share swipe actions');
   d.querySelector('[data-agenda-view=day]').click(); d.querySelector('.agenda-today').click();
-  const menu = d.querySelector('[data-task-id=all] .agenda-task-menu');
-  menu.open = true; d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  assert.equal(menu.open, false); assert.equal(d.activeElement, menu.querySelector('summary'));
-  menu.open = true; d.body.dispatchEvent(new w.Event('pointerdown', { bubbles: true })); assert.equal(menu.open, false);
+  const row=d.querySelector('[data-task-id=all]');
+  const rail=row.querySelector('.task-swipe-actions');
+  assert.equal(row.querySelector('.agenda-task-meta').textContent,'All day');
+  assert.deepEqual([...rail.children].map(button=>button.textContent),['Edit','Delete']);
+  function swipe(type,x,y){row.dispatchEvent(new w.MouseEvent(type,{bubbles:true,button:0,clientX:x,clientY:y}))}
+  swipe('pointerdown',50,15);swipe('pointermove',74,18);
+  row.querySelector('.agenda-day-title').dispatchEvent(new w.MouseEvent('lostpointercapture',{bubbles:true}));
+  assert.equal(row.style.getPropertyValue('--task-reveal'),'24px','transferring touch capture from a child keeps the swipe active');
+  swipe('pointerup',74,18);assert(!row.classList.contains('actions-open'));
+  swipe('pointerdown',40,15);swipe('pointermove',110,15);swipe('pointerup',110,15);
+  assert(row.classList.contains('actions-open'));
+  d.body.dispatchEvent(new w.Event('pointerdown',{bubbles:true}));assert(!row.classList.contains('actions-open'));
+  swipe('pointerdown',90,10);swipe('pointermove',20,14);swipe('pointercancel',20,14);assert(!row.classList.contains('actions-open'));
+  swipe('pointerdown',40,10);swipe('pointermove',50,90);swipe('pointerup',50,90);assert(!row.classList.contains('actions-open'));
+  rail.firstElementChild.focus();assert(row.classList.contains('actions-open'));
+  d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+  assert(!row.classList.contains('actions-open'));assert.equal(d.activeElement,row.querySelector('.agenda-day-title'));
   d.querySelector('[data-task-id=all] .agenda-day-title').click();
   assert(d.querySelector('.life-editor')); assert.equal(d.querySelector('.life-editor [name=title]').value, 'Plan the day');
   d.querySelector('.life-editor').close();
@@ -98,9 +111,9 @@ try {
   assert.equal(d.querySelector('.agenda-day-count').textContent, '0 tasks');
   assert.equal(w.localStorage.getItem(key), beforeFilter);
   d.querySelector('[data-filter=all]').click();
-  const menus = [...d.querySelectorAll('.agenda-task-menu')];
-  menus[0].open = true; menus[1].querySelector('summary').click();
-  assert.equal(menus[0].open, false, 'opening a menu by keyboard-generated click closes the previous menu');
+  const rails=[...d.querySelectorAll('.task-swipe-actions')];
+  rails[0].firstElementChild.focus();rails[1].firstElementChild.focus();
+  assert.equal(d.querySelectorAll('.actions-open').length,1);
   const setItem = w.Storage.prototype.setItem;
   w.Storage.prototype.setItem = () => { throw Error('quota'); };
   try {
