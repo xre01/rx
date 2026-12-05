@@ -364,7 +364,7 @@
     row.style.transition=reduced()?'none':'transform 130ms ease, box-shadow 130ms ease';
     row.style.setProperty('box-shadow','0 8px 24px rgb(21 47 67 / 25%)','important');
     row.style.transform='scale(1.05)';
-   },400)};
+   },300)};
   },true);
   cards.addEventListener('touchmove',event=>{if(drag&&event.cancelable)event.preventDefault()},{passive:false});
   cards.addEventListener('contextmenu',event=>{
