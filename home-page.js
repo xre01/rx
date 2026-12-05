@@ -174,6 +174,22 @@
   edit.append(el('span','Edit'));
   del.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v8m4-8v8"/></svg><span>Delete</span>';
   let gesture=null,suppressClick=false;
+  let settling=[];
+  function stopSettle(){
+   for(const animation of settling)animation.cancel();
+   settling=[];
+  }
+  function settle(from,to){
+   if(from===to||!row.animate||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+   const positions=[from,to+(to-from)*.055,to-(to-from)*.012,to];
+   const offsets=[0,.62,.82,1];
+   for(const child of row.children){
+    const frames=positions.map((amount,i)=>child===actions
+     ?{clipPath:'inset(0 0 0 '+Math.max(0,actionWidth-amount)+'px)',offset:offsets[i]}
+     :{translate:-amount+'px 0',offset:offsets[i]});
+    settling.push(child.animate(frames,{duration:280,easing:'ease-out'}));
+   }
+  }
   actions.addEventListener('focusin',()=>setTaskOpen(row));
   row.addEventListener('focusout',event=>{if(openTask===row&&!row.contains(event.relatedTarget))setTaskOpen(null)});
   row.addEventListener('contextmenu',event=>{event.preventDefault();setTaskOpen(row)});
@@ -189,19 +205,25 @@
    if(!gesture.drag){
     if(Math.max(dx,dy)<8)return;
     if(dy>=dx){gesture=null;return}
-    gesture.drag=true;row.classList.add('is-swiping');row.setPointerCapture?.(event.pointerId);
+    stopSettle();gesture.drag=true;row.classList.add('is-swiping');row.setPointerCapture?.(event.pointerId);
     if(openTask!==row)setTaskOpen(null);
    }
-   gesture.amount=Math.min(actionWidth,dx);
+   gesture.amount=Math.min(actionWidth,dx)+Math.min(12,Math.max(0,dx-actionWidth)*.16);
    row.style.setProperty('--task-reveal',(gesture.open?actionWidth-gesture.amount:gesture.amount)+'px');
   });
   function finish(event,cancelled){
    if(!gesture||event.pointerId!==gesture.id)return;
    const {drag,open,amount}=gesture;gesture=null;
    if(!drag)return;
-   suppressClick=true;row.classList.remove('is-swiping');
+   suppressClick=true;
+   const nextOpen=cancelled||amount<actionWidth/3?open:!open;
+   const from=open?actionWidth-amount:amount;
    row.style.removeProperty('--task-reveal');
-   setTaskOpen((cancelled||amount<actionWidth/3?open:!open)?row:null);
+   setTaskOpen(nextOpen?row:null);
+   // Commit the endpoint with tracking transitions disabled before the spring takes over.
+   void row.offsetWidth;
+   row.classList.remove('is-swiping');
+   settle(from,nextOpen?actionWidth:0);
   }
   row.addEventListener('pointerup',event=>finish(event,false));
   row.addEventListener('pointercancel',event=>finish(event,true));
