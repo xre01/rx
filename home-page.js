@@ -50,7 +50,7 @@
  const prep=nav.querySelector('[data-side-view="home"] span');if(prep){prep.textContent='PTE';const button=prep.closest('button');button.setAttribute('aria-label','PTE');const icon=button.querySelector('svg');if(icon)icon.innerHTML='<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h2m3 1 1.5 1.5L18 14"/>'}
  function status(text){$('.life-status').textContent=text}
  function notify(message,tone='success'){dispatchEvent(new CustomEvent('rex-feedback',{detail:{message,tone}}))}
- function persist(next,message='Saved'){if(blocked){status('Planner storage could not be read. Existing data has been preserved.');return false}try{localStorage.setItem(key,JSON.stringify(next));model=next;dispatchEvent(new Event('rex-local-changed'));render();notify(message);return true}catch{status('Could not save. Your changes are still in the form; check browser storage.');notify('Could not save. Your changes are retained.','error');return false}}
+ function persist(next,message='Saved'){if(blocked){status('Planner storage could not be read. Existing data has been preserved.');return false}try{localStorage.setItem(key,JSON.stringify(next));updatePendingOrder(model.tasks,next.tasks);model=next;dispatchEvent(new Event('rex-local-changed'));render();notify(message);return true}catch{status('Could not save. Your changes are still in the form; check browser storage.');notify('Could not save. Your changes are retained.','error');return false}}
  function events(){try{const data=JSON.parse(localStorage.getItem(eventsKey)||'[]');if(!Array.isArray(data))throw Error();return data}catch{return null}}
  function saveEvents(next,message='Saved'){if(events()===null){status('Important dates could not be read. Existing data has been preserved.');return false}try{localStorage.setItem(eventsKey,JSON.stringify(next));dispatchEvent(new Event('rex-local-changed'));render();notify(message);return true}catch{status('Could not save important dates. Check browser storage.');notify('Could not save the date.','error');return false}}
  const action=(label,fn,cls)=>{const b=el('button',label,cls);b.type='button';b.addEventListener('click',fn);return b};
@@ -317,12 +317,119 @@
   const count=filteredTasks(selected).length;$('.agenda-day-count').textContent=count+' '+(count===1?'task':'tasks');
  }
  let expandedDayKey=null;
+ function daySortOrder(items, key){
+  let saved=[];
+  try{const value=JSON.parse(localStorage.getItem(key));if(Array.isArray(value))saved=value}catch{}
+  const ranks=new Map(saved.map((id,index)=>[id,index]));
+  const ordered=items.slice().sort((a,b)=>(ranks.get(a.id)??Infinity)-(ranks.get(b.id)??Infinity));
+  return {ordered,save(ids){
+   const visible=new Set(ids);
+   const all=[...new Set([...saved,...ordered.map(task=>task.id)])];
+   let next=0;
+   const result=all.map(id=>visible.has(id)?ids[next++]:id);
+   localStorage.setItem(key,JSON.stringify(result));saved=result;
+  }};
+ }
+ function isPendingListTask(task){
+  if(task.date!=='')return false;
+  const children=subtasksOf(task);
+  return children.length?!children.every(child=>subtaskState(task,'')[child.id]):!task.done;
+ }
+ function pendingOrder(tasks){
+  const pending=tasks.filter(isPendingListTask).reverse();
+  let ids=[];
+  try{const value=JSON.parse(localStorage.getItem('rex-list-task-order'));if(Array.isArray(value))ids=value}catch{}
+  const ranks=new Map(ids.map((id,i)=>[id,i]));
+  // Tasks added on another device also appear ahead of the saved local order.
+  const ordered=pending.sort((a,b)=>(ranks.get(a.id)??-1)-(ranks.get(b.id)??-1));
+  return {ordered,save(ids){localStorage.setItem('rex-list-task-order',JSON.stringify(ids))}};
+ }
+ function updatePendingOrder(previous,next){
+  if(previous===next)return;
+  const before=new Set(previous.filter(isPendingListTask).map(task=>task.id));
+  const order=pendingOrder(next),promoted=order.ordered.filter(task=>!before.has(task.id));
+  if(!promoted.length&&before.size===order.ordered.length)return;
+  try{order.save([...promoted,...order.ordered.filter(task=>before.has(task.id))].map(task=>task.id))}catch{}
+ }
+ function addSortHandles(cards,order,selector='.life-task'){
+  const sortableRows=()=>Array.from(cards.querySelectorAll(selector));
+  let active=null;
+  const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  function arrange(rows,from,to){
+   if(from===to)return;
+   const next=rows.slice(),[moved]=next.splice(from,1);next.splice(to,0,moved);
+   try{order.save(next.map(row=>row.dataset.taskId))}
+   catch{status('Could not save task order');return}
+   if(to<from)next[to+1].before(moved);else next[to-1].after(moved);
+  }
+  function finish(commit){
+   if(!active)return;
+   const {timer,rows,from,to,handle,id,lifted}=active;active=null;clearTimeout(timer);
+   if(handle.hasPointerCapture?.(id))handle.releasePointerCapture(id);
+   if(!lifted)return;
+   for(const row of rows){row.style.removeProperty('transform');row.style.removeProperty('transition');row.style.removeProperty('z-index')}
+   if(commit&&cards.isConnected)arrange(rows,from,to);
+  }
+  function track(){
+   const {rows,rects,from,y,lastY}=active,origin=rects[from];
+   const delta=Math.max(rects[0].top-origin.top,Math.min(rects.at(-1).bottom-origin.bottom,lastY-y));
+   const edge=(delta<0?origin.top:origin.bottom)+delta;
+   let to=from;
+   for(let i=0;i<rows.length;i++){
+    const mid=rects[i].top+rects[i].height/2;
+    if(i<from&&delta<0&&edge<mid){to=i;break}
+    if(i>from&&delta>0&&edge>mid)to=i;
+   }
+   active.to=to;
+   rows.forEach((row,i)=>{
+    const shift=i===from?delta:i>=to&&i<from?origin.height:i<=to&&i>from?-origin.height:0;
+    row.style.transform='translateY('+shift+'px)';
+   });
+  }
+  for(const row of sortableRows()){
+   const handle=el('button');handle.type='button';handle.className='agenda-sort-handle';
+   handle.setAttribute('aria-label','Reorder '+row.getAttribute('aria-label'));handle.setAttribute('aria-keyshortcuts','ArrowUp ArrowDown');handle.title='Drag to reorder · ↑ / ↓';
+   handle.innerHTML='<svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 4h10M3 7h10M3 10h10"/></svg>';
+   handle.style.cssText='display:inline-grid;place-items:center;min-width:30px;height:26px;padding:0;border:0;background:transparent;color:inherit;opacity:.65;box-shadow:none;touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:grab';
+   row.querySelector('.agenda-task-meta').append(handle);
+   handle.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation()});
+   handle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
+   handle.addEventListener('pointerdown',e=>{
+    if(e.button!==0||e.isPrimary===false||active)return;
+    e.stopPropagation();setTaskOpen(null);
+    const rows=sortableRows(),from=rows.indexOf(row);
+    active={handle,rows,from,to:from,id:e.pointerId,y:e.clientY,lastY:e.clientY,lifted:false};
+    handle.setPointerCapture?.(e.pointerId);
+    active.timer=setTimeout(()=>{
+     if(!cards.isConnected){finish(false);return}
+     active.rects=rows.map(r=>r.getBoundingClientRect());active.lifted=true;
+     rows.forEach(r=>{r.style.transition=r===row||reduced()?'none':'transform 100ms ease'});
+     row.style.zIndex='2';track();
+    },100);
+   });
+   handle.addEventListener('pointermove',e=>{
+    if(active?.handle!==handle||active.id!==e.pointerId)return;
+    e.stopPropagation();active.lastY=e.clientY;if(active.lifted)track();
+   });
+   for(const type of ['pointerup','pointercancel','lostpointercapture'])handle.addEventListener(type,e=>{
+    if(active?.handle!==handle||active.id!==e.pointerId)return;
+    e.stopPropagation();finish(type==='pointerup');
+   });
+   handle.addEventListener('keydown',e=>{
+    if(!['ArrowUp','ArrowDown'].includes(e.key)||active)return;
+    e.preventDefault();e.stopPropagation();
+    const rows=sortableRows(),from=rows.indexOf(row);
+    arrange(rows,from,Math.max(0,Math.min(rows.length-1,from+(e.key==='ArrowUp'?-1:1))));handle.focus();
+   });
+  }
+ }
+
  function renderDay(list,day){
   const tasks=filteredTasks(selected),allDay=tasks.filter(task=>!/^\d{2}:\d{2}$/.test(task.time||'')),timed=tasks.filter(task=>/^\d{2}:\d{2}$/.test(task.time||'')).sort((a,b)=>a.time.localeCompare(b.time));
   const listKey=selected+"|"+filter;
   if(expandedDayKey!==listKey)expandedDayKey=null;
   const limit=8;let position=0;
-  const group=(label,items)=>{const slot=el('div',undefined,'agenda-time-slot');slot.append(el('span',label,'agenda-time-label'));const cards=el('div',undefined,'agenda-time-cards');for(const task of items){const index=position++;if(index>=limit&&!expandedDayKey)continue;const row=taskRow(task,selected,index);cards.append(row)}if(!cards.childElementCount)return;slot.append(cards);list.append(slot)};
+  const group=(label,items)=>{const slot=el('div',undefined,'agenda-time-slot');slot.append(el('span',label,'agenda-time-label'));const cards=el('div',undefined,'agenda-time-cards');const order=daySortOrder(items,'rex-day-order:'+selected+':'+label);for(const task of order.ordered){const index=position++;if(index>=limit&&!expandedDayKey)continue;const row=taskRow(task,selected,index);cards.append(row)}if(!cards.childElementCount)return;if(cards.childElementCount>1)addSortHandles(cards,order);slot.append(cards);list.append(slot)};
   if(filter!=='done')for(const record of pteCalendarDates().filter(row=>row.date===selected))list.append(pteCalendarCard(record));if(allDay.length)group('All day',allDay);
   const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Australia/Sydney',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());let nowShown=false;
   const now=()=>{const line=el('div',undefined,'agenda-now');line.setAttribute('aria-label','Current time '+clock);line.append(el('time',clock),el('span'));list.append(line);nowShown=true};
@@ -344,15 +451,13 @@
   if(agendaView==='month')renderMonth(month,day);
   const list=$('.life-tasks');list.replaceChildren();if(agendaView==='day')renderDay(list,day);
   if(agendaView==='list'){
-   const tasks=model.tasks.filter(task=>task.date==='').map(task=>({...task,done:subtasksOf(task).length?subtasksOf(task).every(child=>!!subtaskState(task,'')[child.id]):!!task.done})).filter(task=>filter==='all'||(filter==='done')===!!task.done).sort((a,b)=>{
-    const completionOrder=Number(b.done)-Number(a.done);
-    if(completionOrder)return completionOrder;
-    if(!a.done)return 0;
-    const timestamp=task=>Number.isSafeInteger(task.completedAt)&&task.completedAt>0?task.completedAt:0;
-    return timestamp(b)-timestamp(a);
-   });
+   const order=pendingOrder(model.tasks);
+   const timestamp=task=>Number.isSafeInteger(task.completedAt)&&task.completedAt>0?task.completedAt:0;
+   const completed=model.tasks.filter(task=>task.date===''&&!isPendingListTask(task)).sort((a,b)=>timestamp(b)-timestamp(a));
+   const pending=filter==='done'?[]:order.ordered.map(task=>({...task,done:false}));
+   const tasks=pending.concat(filter==='open'?[]:completed.map(task=>({...task,done:true})));
    if(!tasks.length)list.append(el('p',filter==='done'?'No completed tasks':'No undated tasks. Add a task with the ＋ button.','life-empty'));
-   if(tasks.length){const cards=el('div',undefined,'agenda-time-cards');tasks.forEach((task,index)=>cards.append(taskRow(task,'',index)));list.append(cards)}
+   if(tasks.length){const cards=el('div',undefined,'agenda-time-cards');tasks.forEach((task,index)=>cards.append(taskRow(task,'',index)));if(pending.length>1)addSortHandles(cards,order,'.life-task:not(.is-done)');list.append(cards)}
   }
  }
  function initialiseAgenda(){

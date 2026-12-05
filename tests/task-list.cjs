@@ -69,12 +69,12 @@ try{
  try{
   r.doc.querySelector('[data-agenda-view=list]').click();
   const ids=()=>Array.from(r.doc.querySelectorAll('.life-tasks .life-task'),row=>row.dataset.taskId);
-  assert.deepEqual(ids(),['newer','older','legacy','open']);
+  assert.deepEqual(ids(),['open','newer','older','legacy']);
   r.doc.querySelector('[aria-label="Complete Open"]').click();
   assert.deepEqual(ids(),['open','newer','older','legacy']);
   r.doc.querySelector('[aria-label="Complete Open"]').click();
-  assert.deepEqual(ids(),['newer','older','legacy','open']);
-  console.log('PASS: completed list tasks sort newest first, legacy timestamps follow, reopened tasks return after completions');
+  assert.deepEqual(ids(),['open','newer','older','legacy']);
+  console.log('PASS: completed list tasks sort newest first, legacy timestamps follow, reopened tasks return to the top of the pending list');
  }finally{r.w.close()}
 }
 {
