@@ -365,6 +365,7 @@
   function finish(commit){
    if(!active)return;
    const {timer,rows,from,to,handle,id,lifted}=active;active=null;clearTimeout(timer);
+   cards.removeAttribute('data-sort-active');
    if(handle.hasPointerCapture?.(id))handle.releasePointerCapture(id);
    if(!lifted)return;
    for(const row of rows){row.style.removeProperty('transform');row.style.removeProperty('transition');row.style.removeProperty('z-index')}
@@ -392,11 +393,16 @@
    handle.innerHTML='<svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 4h10M3 7h10M3 10h10"/></svg>';
    handle.style.cssText='display:inline-grid;place-items:center;min-width:30px;height:26px;padding:0;border:0;background:transparent;color:inherit;opacity:.65;box-shadow:none;touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:grab';
    row.querySelector('.agenda-task-meta').append(handle);
+   handle.addEventListener('touchstart',e=>{if(e.touches.length===1&&e.cancelable)e.preventDefault()},{passive:false});
+   handle.addEventListener('selectstart',e=>e.preventDefault());
    handle.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation()});
    handle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
    handle.addEventListener('pointerdown',e=>{
     if(e.button!==0||e.isPrimary===false||active)return;
-    e.stopPropagation();setTaskOpen(null);
+    e.preventDefault();e.stopPropagation();setTaskOpen(null);
+    cards.setAttribute('data-sort-active','');
+    const selection=window.getSelection?.();
+    if(selection?.rangeCount&&!selection.isCollapsed&&selection.getRangeAt(0).intersectsNode(cards))selection.removeAllRanges();
     const rows=sortableRows(),from=rows.indexOf(row);
     active={handle,rows,from,to:from,id:e.pointerId,y:e.clientY,lastY:e.clientY,lifted:false};
     handle.setPointerCapture?.(e.pointerId);

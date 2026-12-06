@@ -307,3 +307,13 @@
   html[data-calm-ui] #lifeHome .agenda-switch button[aria-selected="true"] {background:var(--calm-accent)!important;color:var(--calm-surface)!important}
   html[data-calm-ui] #lifeHome .agenda-switch button:focus-visible {outline:2px solid var(--calm-accent);outline-offset:1px}
 }
+
+/* Suppress native text selection only while a reorder handle owns the gesture. */
+.agenda-sort-handle,
+.life-agenda:has([data-sort-active]),
+.life-agenda:has([data-sort-active]) * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.agenda-sort-handle svg {pointer-events:none}
