@@ -111,7 +111,21 @@
  if(dueDate.value){record.dueDate=dueDate.value;if(dueTime.value)record.dueTime=dueTime.value;else delete record.dueTime}
  else{delete record.dueDate;delete record.dueTime}
  reconcileSubtasks(record,item);completionTime(record,item);
- }let ok;if(kind==='event'){const list=events();ok=list!==null&&saveEvents(item?list.map(r=>r.id===item.id?record:r):[...list,record])}else{const prop=kind==='task'?'tasks':'habits';ok=persist({...model,[prop]:item?model[prop].map(r=>r.id===item.id?record:r):[...model[prop],record]})}if(ok)d.close();else feedback.textContent='Could not save. Your input is retained. Check browser storage.'});name.addEventListener('input',()=>name.setCustomValidity(''));d.showModal();name.focus()}
+ }let ok;if(kind==='event'){const list=events();ok=list!==null&&saveEvents(item?list.map(r=>r.id===item.id?record:r):[...list,record])}else{const prop=kind==='task'?'tasks':'habits';ok=persist({...model,[prop]:item?model[prop].map(r=>r.id===item.id?record:r):[...model[prop],record]})}if(ok)d.close();else feedback.textContent='Could not save. Your input is retained. Check browser storage.'});name.addEventListener('input',()=>name.setCustomValidity(''));if(kind==='task'){
+  const fields=el('div',undefined,'task-editor-fields');
+  while(form.firstChild && form.firstChild!==buttons)fields.append(form.firstChild);
+  form.prepend(fields);
+  const mobile=window.matchMedia?.('(max-width:700px), (pointer:coarse) and (max-height:520px)')?.matches;
+  if(mobile){title.tabIndex=-1;title.autofocus=true}
+  const viewport=window.visualViewport;
+  const fit=()=>{
+   d.style.setProperty('--height',(viewport?.height??innerHeight)+'px');
+   d.style.setProperty('--top',(viewport?.offsetTop??0)+'px');
+  };
+  fit();viewport?.addEventListener('resize',fit);viewport?.addEventListener('scroll',fit);
+  d.addEventListener('close',()=>{viewport?.removeEventListener('resize',fit);viewport?.removeEventListener('scroll',fit)},{once:true});
+  d.showModal();(mobile?title:name).focus({preventScroll:true})
+ }else{d.showModal();name.focus()}}
  function occurs(task,date){
   if(!validDate(task.date)||date<task.date)return false;
   const weekday=new Date(date+'T12:00:00Z').getUTCDay();
@@ -451,7 +465,7 @@
   hero.querySelector('small').textContent=isMonth?selected.slice(0,4):dateCaption(selected,{month:'long',year:'numeric'});
   hero.querySelector('h2').textContent=dateCaption(selected,isMonth?{month:'long'}:{weekday:'long'});
   $('.month-planner').hidden=!isMonth;
-  $('.agenda-date-input').value=selected;renderWeek(day);
+  $('.agenda-date-input').value=selected;updateCompactHeader();renderWeek(day);
   $('.agenda-caption').textContent=agendaView==='month'?dateCaption(selected,{month:'long',year:'numeric'}):selected.slice(5,7)+' / '+selected.slice(8)+' '+dateCaption(selected,{weekday:'short'});
   const month=$('.agenda-month');$('#agenda-content > .agenda-inline-details')?.remove();month.hidden=agendaView!=='month';month.replaceChildren();
   if(agendaView==='month')renderMonth(month,day);
@@ -465,6 +479,27 @@
    if(!tasks.length)list.append(el('p',filter==='done'?'No completed tasks':'No undated tasks. Add a task with the ＋ button.','life-empty'));
    if(tasks.length){const cards=el('div',undefined,'agenda-time-cards');tasks.forEach((task,index)=>cards.append(taskRow(task,'',index)));if(pending.length>1)addSortHandles(cards,order,'.life-task:not(.is-done)');list.append(cards)}
   }
+ }
+ function updateCompactHeader(){
+  const tabs=$('.agenda-tabs'), toolbar=$('.agenda-toolbar'), menu=$('.agenda-menu');
+  const summary=menu.querySelector('summary'), listTab=$('#agenda-tab-list');
+  let top=$('.agenda-compact-header');
+  if(agendaView!=='day'){
+   if(top){top.replaceWith(tabs,toolbar);listTab.innerHTML=listTab.dataset.beforeCompact;delete listTab.dataset.beforeCompact;menu.open=false;summary.textContent='•••';summary.setAttribute('aria-label','Agenda options');listTab.setAttribute('aria-label','清单');menu.querySelectorAll('[data-day-command]').forEach(node=>node.remove())}
+   return;
+  }
+  if(!top){
+   top=el('div',undefined,'agenda-compact-header');tabs.before(top);top.append(tabs,toolbar);
+   listTab.dataset.beforeCompact=listTab.innerHTML;listTab.innerHTML='<svg aria-hidden="true" width="15" height="18" viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4H3v16h12V4h-3"/><rect x="6" y="2" width="6" height="4" rx="1"/><path d="m5 11 1 1 2-3m2 2h2m-7 5 1 1 2-3m2 2h2"/></svg>';listTab.setAttribute('aria-label','Undated');
+   const filters=menu.querySelector('.life-filters');
+   const todayButton=action('Today',()=>{menu.open=false;$('.agenda-today').click()});
+   todayButton.dataset.dayCommand='today';
+   const picker=document.createElement('input');picker.type='date';picker.dataset.dayCommand='date';picker.setAttribute('aria-label','Select agenda date');picker.style.cssText='font:16px system-ui;max-width:100%;min-width:0';
+   picker.onchange=()=>{if(validDate(picker.value)){const original=$('.agenda-date-input');original.value=picker.value;menu.open=false;original.dispatchEvent(new Event('change',{bubbles:true}))}};
+   filters.prepend(todayButton,picker);
+  }
+  summary.textContent=dateCaption(selected,{month:'short',year:'numeric'});summary.setAttribute('aria-label',summary.textContent+' · Today, select date or filter');
+  menu.querySelector('[data-day-command=date]').value=selected;
  }
  function initialiseAgenda(){
   const strip=$('.agenda-week');
