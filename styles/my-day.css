@@ -334,9 +334,10 @@ html[data-calm-ui] .task-editor .life-editor-actions button{min-height:44px!impo
 @media(max-width:350px){html[data-calm-ui] .task-editor :is(.task-schedule-fields,.task-deadline-fields,.task-configuration-fields){grid-template-columns:minmax(0,1fr)!important}}
 .task-editor-fields{display:contents}
 
-#lifeHome .agenda-compact-header{display:flex;align-items:center;justify-content:space-between;gap:4px}
-#lifeHome .agenda-compact-header .agenda-tabs,#lifeHome .life-agenda[data-view=day] .agenda-compact-header .agenda-toolbar{margin:0!important;min-width:0;padding:0!important;width:auto!important}
+#lifeHome .agenda-compact-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:8px;row-gap:2px}
+#lifeHome .agenda-compact-header .agenda-tabs,#lifeHome .life-agenda[data-view=day] .agenda-compact-header .agenda-toolbar{flex:0 0 auto;min-width:max-content;width:max-content!important;margin:0!important;padding:0!important}
 #lifeHome .agenda-compact-header .agenda-toolbar{display:block!important;position:static!important}
+#lifeHome .life-agenda[data-view=day] .agenda-compact-header .agenda-toolbar{margin-inline-start:auto!important}
 #lifeHome .agenda-compact-header .agenda-hero,#lifeHome .agenda-compact-header .agenda-date,#lifeHome .agenda-compact-header .agenda-today{display:none!important}
 #lifeHome .agenda-compact-header .agenda-date-actions{position:static!important;display:flex!important;align-items:center;gap:2px!important;margin:0!important}
 #lifeHome .agenda-compact-header .agenda-menu{order:-1;position:relative}
@@ -350,7 +351,7 @@ html[data-calm-ui] .task-editor .life-editor-actions button{min-height:44px!impo
 #lifeHome .life-agenda[data-view=day] .agenda-week-day{min-height:50px!important;gap:3px!important}
 #lifeHome .life-agenda[data-view=day]{background:linear-gradient(108deg,var(--calm-inset),var(--calm-page) 57%,var(--agenda-paper))!important}
 @media(max-width:500px){#lifeHome .agenda-compact-header .agenda-switch{padding:2px!important}#lifeHome .agenda-compact-header .agenda-switch button[role=tab]{font-size:12px!important;padding:4px 7px!important}#lifeHome .agenda-compact-header .agenda-date-actions>[data-agenda-step]{min-width:20px!important;width:20px!important;padding:0!important}#lifeHome .agenda-compact-header .agenda-menu summary{font-size:12px!important;padding:2px!important}#lifeHome .agenda-compact-header .agenda-tabs #agenda-tab-list{margin-left:3px!important}}
-@media(max-width:365px){#lifeHome .agenda-compact-header{gap:0}#lifeHome .agenda-compact-header .agenda-switch button[role=tab]{padding-inline:5px!important}#lifeHome .agenda-compact-header #agenda-tab-list svg{width:13px}}
+@media(max-width:365px){#lifeHome .agenda-compact-header{column-gap:6px}#lifeHome .agenda-compact-header .agenda-switch button[role=tab]{padding-inline:5px!important}#lifeHome .agenda-compact-header #agenda-tab-list svg{width:13px}}
 
 #lifeHome .life-agenda[data-view="month"] .month-planner{padding:14px 16px 10px!important;border-radius:16px!important;background:#faf8ed!important}
 #lifeHome .life-agenda[data-view="month"] .month-planner .month-plan-heading{justify-content:space-between;align-items:baseline;margin:0 0 6px!important;gap:6px;background:transparent;border:0}
